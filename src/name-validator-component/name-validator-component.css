@@ -1,0 +1,12 @@
+.container {
+display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1.2fr));
+ margin-left:-3.5%; 
+ margin-right:5%
+  
+}
+
+input{
+    border-color: rgb(65, 65, 65);
+     
+}

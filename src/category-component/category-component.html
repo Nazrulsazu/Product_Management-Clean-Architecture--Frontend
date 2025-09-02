@@ -1,0 +1,23 @@
+<p>category-component works!</p>
+<div class="container">
+   
+       <table class="container">
+        <tr>
+            <th>Category Id</th>
+            <th>Category Name</th>
+        </tr>
+         @for (category of categories; track category.id)
+    {
+        <tr>
+            <td>{{category.id}}</td>
+            <td>{{category.categoryName}} </td>
+        </tr>
+    }
+       </table> 
+        
+      
+    
+
+    
+    
+</div>

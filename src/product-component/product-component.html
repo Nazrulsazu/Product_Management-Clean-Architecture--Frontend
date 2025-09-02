@@ -1,0 +1,126 @@
+<!--<p>product-component works!</p>
+<div class="search-container" >
+  <input type="number" placeholder="Enter Product Id" [(ngModel)]="searchId" (input)="searchId= $any($event.target).valueAsNumber" name="searchId"/>
+ <button type="button" (click)="searchProduct()">Search</button>
+</div>-->
+ <!-- 
+   Working Form wiht ng Model
+ <form class="container" (ngSubmit)="save()" #productform="ngForm">
+  <label>ProductName</label>
+  <app-name-validator-component  (productValidated)="OnNameValidated($event)" #nameValidator></app-name-validator-component>
+  <label>Price</label>
+  <input type="number" placeholder="Price" [(ngModel)]="newProduct.price" name="price">
+  <label>Unit</label>
+  <input type="number" placeholder="Unit" [(ngModel)]="newProduct.unit" name="unit">
+  <label>Discount</label>
+  <input type="number" placeholder="Discount" [(ngModel)]="newProduct.discount" name="discount">
+  <label>Category</label>
+  <input type="text" placeholder="Category" [(ngModel)]="newProduct.categoryName" name="categoryName">
+  <label>Description</label>
+  <input type="text" placeholder="Description" [(ngModel)]="newProduct.description" name="description">
+  <label>ProductImage</label>
+  <input type="text" placeholder="ProductImage" [(ngModel)]="newProduct.productImage" name="productImage">
+  <label>ExpiredDate</label>
+  <input type="datetime-local" placeholder="ExpiredDateTime" [(ngModel)]="newProduct.expiredDateTime" name="dateTime">
+
+  <button type="submit"  class="btn btn-sm btn-outline-success" >{{isEditMode? 'Update': 'Save'}}</button>
+  <button type="button" class="btn btn-sm btn-outline-warning" (click)="resetForm()" >Reset</button>
+  
+</form> -->
+
+
+<form class="container" [formGroup]="productForm" (ngSubmit)="save()">
+  <label>Product Name</label>
+    <input type="text" placeholder="ProductName"  formControlName="productName">
+  <!-- <app-name-validator-component
+    (productValidated)="OnNameValidated($event)"
+    #nameValidator>
+  </app-name-validator-component> -->
+  <label>Price</label>
+  <input type="number" formControlName="price" placeholder="Price">
+  <label>Unit</label>
+  <input type="number" formControlName="unit" placeholder="Unit">
+  <label>Discount</label>
+  <input type="number" formControlName="discount" placeholder="Discount">
+  <label>Category</label>
+  <input type="text" formControlName="categoryName" placeholder="Category">
+  <label>Description</label>
+  <input type="text" formControlName="description" placeholder="Description">
+  <label>Product Image</label>
+  <input type="text" formControlName="productImage" placeholder="Product Image">
+  <label>Expired Date</label>
+  <input type="datetime-local" formControlName="expiredDateTime" placeholder="ExpiredDateTime">
+  <button type="submit" class="btn btn-sm btn-outline-success">{{ isEditMode ? 'Update' : 'Save' }}
+  </button>
+  <button type="button" class="btn btn-sm btn-outline-warning" (click)="resetForm()">Reset</button>
+</form>
+
+
+
+
+
+
+<!--<div class="container">
+  <div class="card" *ngFor="let product of products " style="width: 18rem;">
+   
+    <div class="card-body">
+      <h5 class="card-title">{{product.productName}}</h5>
+      <p class="card-text">{{product.price}}</p>
+      
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="deleteProduct(product.id)">Delete</button>
+      <button type="button" class="btn btn-sm btn-outline-primary" (click)="editproduct(product)">Edit</button>
+    </div>
+  </div>
+</div>-->
+
+<div class="container mb-3 mt-3">
+  <label>Filter by Category:</label>
+  <select [(ngModel)]="filterCategoryId" class="form-control">
+    <option value={{undefined}}>--No Category--</option>
+    <option *ngFor="let category of categories" [value]="category.id">
+        {{category.categoryName}}
+    </option>
+  </select>
+  <label>Filter by Expiry Date:</label>
+  <input type="datetime-local" [(ngModel)]="filterDate" class="form-control">
+
+  <button class="btn btn-sm btn-outline-primary mt-2" (click)="applyfilters()">Apply Filters</button>
+  <button class="btn btn-sm btn-outline-secondary mt-2" (click)="clearFilters()">Clear Filters</button>
+   <input type="number" placeholder="Enter Product Id" [(ngModel)]="searchId" (input)="searchId= $any($event.target).valueAsNumber" name="searchId" class="form-control"/>
+ <button type="button" class="btn btn-sm btn-outline-success mt-2" (click)="searchProduct()">Search</button>
+</div>
+
+<div class="container">
+  <div class="card mt-4" *ngFor="let product of filteredPrducts" style="width: 18rem;">
+    <div class="card-body  pt-1">
+      <h5 class="card-title">{{product.productName}}</h5>
+      <p class="card-text">Price: {{product.price}}</p>
+      <p class="card-text">Expires: {{product.expiredDateTime}}</p>
+      <button class="btn btn-sm btn-outline-danger" (click)="deleteProduct(product.id)">Delete</button>
+      <button class="btn btn-sm btn-outline-primary" (click)="editproduct(product)">Edit</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Modal -->
+<div class="custom-modal" [class.show]="modalMessage">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Message</h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
+      </div>
+      <div class="modal-body">
+        <p>{{ modalMessage }}</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Backdrop -->
+<div class="custom-backdrop" [class.show]="modalMessage"></div>
+
