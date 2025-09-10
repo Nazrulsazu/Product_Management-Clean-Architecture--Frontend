@@ -1,5 +1,5 @@
  <div class="container">
   
-    <input type="text" placeholder="ProductName" [(ngModel)]="productName" name="productName">
+    <input type="text"  [value]="productName" (input)="onInput($event)" [placeholder]="placeholder">
  </div>
   

@@ -3,31 +3,32 @@ import { ProductService,Product } from '../app/Service/product-service';
 import { CommonModule } from '@angular/common';
 import { FormGroup, FormsModule,Validators,ValidationErrors,AbstractControl,ValidatorFn,FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { CategoryService,Category } from '../app/Service/category-service';
+import { NameValidatorComponent } from '../name-validator-component/name-validator-component';
 
-function nameValidator(): ValidatorFn {
-  return (control: AbstractControl): ValidationErrors | null => {
-    const rawValue = control.value;
-    if (rawValue == null || rawValue === '') return null; // Let required handle empty
+// function nameValidator(): ValidatorFn {
+//   return (control: AbstractControl): ValidationErrors | null => {
+//     const rawValue = control.value;
+//     if (rawValue == null || rawValue === '') return null; // Let required handle empty
 
-    const value = String(rawValue).trim();
-    const regex = /^[A-Za-z\s]+$/;
+//     const value = String(rawValue).trim();
+//     const regex = /^[A-Za-z\s]+$/;
 
-    return regex.test(value)
-      ? null
-      : { invalidName: 'Only letters and spaces are allowed' };
-  };
-}
+//     return regex.test(value)
+//       ? null
+//       : { invalidName: 'Only letters and spaces are allowed' };
+//   };
+// }
 
 
 @Component({
   selector: 'app-product-component',
   standalone:true,
-  imports: [CommonModule,ReactiveFormsModule,FormsModule],
+  imports: [CommonModule,ReactiveFormsModule,NameValidatorComponent],
   templateUrl: './product-component.html',
   styleUrls: ['./product-component.css']
 })
 export class ProductComponent implements OnInit {
-
+// @ViewChild('nameValidator') nameValidator!: NameValidatorComponent;
   products: Product[]=[];
 categories: Category[]=[];
 filteredPrducts: Product[]=[];
@@ -41,6 +42,7 @@ validationError:string = '';
 modalMessage:string = '';
 resetValue: string | null ='';
 productForm!:FormGroup;
+productFilter!:FormGroup;
 newProduct: Product ={
       id: 0,
     productName: '',
@@ -66,7 +68,9 @@ newProduct: Product ={
   initializeForm():void{
     this.productForm = this.form.group({
       id:[0],
-      productName: ['',[Validators.required,nameValidator()]],
+      productName: ['',{validators:[Validators.required],
+        updateOn:'submit'
+      }],
       price: [0, [Validators.required, Validators.min(0)]],
       unit: [0, [Validators.required, Validators.min(1)]],
       discount: [0, [Validators.min(0)]],
@@ -74,6 +78,12 @@ newProduct: Product ={
       description: [''],
       productImage: [''],
       expiredDateTime: [null]
+    })
+
+    this.productFilter = this.form.group({
+      filterCategoryId:[0],
+      filterDate:[null],
+      searchId:[null]
     })
   }
  loadProducts(): void {
@@ -100,7 +110,7 @@ newProduct: Product ={
   }
   searchProduct():void{
     
-    const Id = Number(this.searchId);
+    const Id = this.productFilter.get('searchId')?.value;
     
    if(Id===null || isNaN(Id)){
     
@@ -127,14 +137,10 @@ newProduct: Product ={
   deleteProduct(id:number){
     this.productService.deleteProduct(id).subscribe({
       next:(res)=>{
-        
-          this.modalMessage='Product deleted';
+        this.modalMessage='Product deleted';
          console.log(res.message);
          this.loadProducts();
-          
-        
-      ;}
-    ,
+        },
     error:(err)=>{
       console.error("Failed",err);
     }
@@ -142,8 +148,9 @@ newProduct: Product ={
   }
 
   save(){
-     if (this.productForm.invalid) {
     this.productForm.markAllAsTouched();
+     if (this.productForm.invalid) {
+    
 
     const productNameControl = this.productForm.get('productName');
 
@@ -194,11 +201,10 @@ newProduct: Product ={
     
     this.isEditMode=true;
    this.productForm.patchValue( {
-    ...product,
-    expiredDateTime: product.expiredDateTime
-      ? new Date(product.expiredDateTime).toISOString().slice(0, 16)
-      : null
-  });
+    ...product
+  })
+
+  ;
   
    }
    resetForm(){
@@ -217,11 +223,13 @@ newProduct: Product ={
     });
   }
 
-  //   
+  //   this.filterCategoryId,this.filterDate
   applyfilters():void{
-    
-    this.productService.filteredProduct(this.filterCategoryId,this.filterDate).subscribe({
-      next:(product:Product[])=>{
+   const categoryId = this.productFilter.get('filterCategoryId')?.value;
+  const filterDate = this.productFilter.get('filterDate')?.value;
+
+  this.productService.filteredProduct(categoryId, filterDate).subscribe({
+    next:(product:Product[])=>{
         this.filteredPrducts=product;
       },
       error:(err)=>{
@@ -230,12 +238,12 @@ newProduct: Product ={
     })
   }
    clearFilters():void{
-    this.filterCategory="";
-    this.filterDate=undefined;
+   this.productFilter.reset({
+    filterCategoryId: undefined,
+    filterDate: null
+  });
     this.filteredPrducts=[...this.products];
    }
-
-
    onProductSaved(response: any) {
   alert('Product saved successfully!');
   console.log('Saved product response:', response);

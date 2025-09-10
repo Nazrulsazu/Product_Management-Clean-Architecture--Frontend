@@ -31,11 +31,12 @@
 
 <form class="container" [formGroup]="productForm" (ngSubmit)="save()">
   <label>Product Name</label>
-    <input type="text" placeholder="ProductName"  formControlName="productName">
+    <!-- <input type="text" placeholder="ProductName"  formControlName="productName"> -->
   <!-- <app-name-validator-component
     (productValidated)="OnNameValidated($event)"
-    #nameValidator>
-  </app-name-validator-component> -->
+    #nameValidator>  [control]="$any(productForm.get('productName'))" -->
+    <app-name-validator-component  formControlName="productName" [nameValidation]="true"></app-name-validator-component>
+ 
   <label>Price</label>
   <input type="number" formControlName="price" placeholder="Price">
   <label>Unit</label>
@@ -73,22 +74,22 @@
   </div>
 </div>-->
 
-<div class="container mb-3 mt-3">
+<form [formGroup]="productFilter" class="container mb-3 mt-3">
   <label>Filter by Category:</label>
-  <select [(ngModel)]="filterCategoryId" class="form-control">
+  <select formControlName="filterCategoryId" class="form-control">
     <option value={{undefined}}>--No Category--</option>
     <option *ngFor="let category of categories" [value]="category.id">
         {{category.categoryName}}
     </option>
   </select>
   <label>Filter by Expiry Date:</label>
-  <input type="datetime-local" [(ngModel)]="filterDate" class="form-control">
+  <input type="datetime-local" formControlName="filterDate" class="form-control">
 
   <button class="btn btn-sm btn-outline-primary mt-2" (click)="applyfilters()">Apply Filters</button>
   <button class="btn btn-sm btn-outline-secondary mt-2" (click)="clearFilters()">Clear Filters</button>
-   <input type="number" placeholder="Enter Product Id" [(ngModel)]="searchId" (input)="searchId= $any($event.target).valueAsNumber" name="searchId" class="form-control"/>
+   <input type="number" placeholder="Enter Product Id" formControlName="searchId" (input)="searchId= $any($event.target).valueAsNumber" name="searchId" class="form-control"/>
  <button type="button" class="btn btn-sm btn-outline-success mt-2" (click)="searchProduct()">Search</button>
-</div>
+</form>
 
 <div class="container">
   <div class="card mt-4" *ngFor="let product of filteredPrducts" style="width: 18rem;">
